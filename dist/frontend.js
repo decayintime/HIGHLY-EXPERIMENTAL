@@ -10,6 +10,16 @@ const AERO_CSS = `
      FRUTIGER AERO (VISTA / WIN 7) OVERHAUL
      ========================================= */
   :root {
+    /* Native Lumiverse Variable Overrides */
+    --lumiverse-primary: #1ea7fd;
+    --lumiverse-primary-hover: #0086e0;
+    --lumiverse-bg: #bfeaff;
+    --lumiverse-surface: rgba(235, 248, 255, 0.82);
+    --lumiverse-border: rgba(16, 78, 128, 0.45);
+    --lumiverse-text: #0b2239;
+    --lumiverse-text-muted: #2c5270;
+
+    /* Aero Tokens */
     --aero-border-outer: rgba(16, 78, 128, 0.55);
     --aero-border-inner: rgba(255, 255, 255, 0.88);
     --aero-text: #0b2239;
@@ -204,9 +214,9 @@ export function setup(ctx) {
   let killHost = null;
 
   function applyAero() {
-    if (removeStyle) return;
-    // Use Spindle's native DOM helper for style injection
-    removeStyle = ctx.dom.addStyle(AERO_CSS);
+    if (!removeStyle) {
+      removeStyle = ctx.dom.addStyle(AERO_CSS);
+    }
   }
 
   function stripAero() {
@@ -224,7 +234,7 @@ export function setup(ctx) {
     } catch (_) {}
   }
 
-  // 2. Isolated Shadow DOM Kill Switch (immune to broken page CSS)
+  // 2. Isolated Shadow DOM Kill Switch
   function mountKillSwitch(isKilledInitially) {
     const existing = document.getElementById(KILL_HOST_ID);
     if (existing) existing.remove();
@@ -305,7 +315,7 @@ export function setup(ctx) {
     } catch (_) {}
   }
 
-  // 4. Spindle Teardown Hook (runs when disabled or unloaded in Extensions panel)
+  // 4. Spindle Teardown Hook
   return () => {
     stripAero();
     if (killHost) {
