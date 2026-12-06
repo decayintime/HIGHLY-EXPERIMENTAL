@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "name": "Frutiger Aero UI Overhaul",
+  "identifier": "frutiger_aero_overhaul",
+  "author": "Custom",
+  "description": "Overhauls Lumiverse into a Windows Vista/7 Frutiger Aero interface with a Shadow DOM panic kill switch.",
+  "permissions": [],
+  "entry_frontend": "dist/frontend.js"
+}
