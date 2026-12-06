@@ -1,27 +1,26 @@
 const STORAGE_KEY_KILLED = 'lumiverse_aero_killed';
 const STORAGE_KEY_NOTE_1 = 'lumiverse_aero_note_1';
 const STORAGE_KEY_NOTE_2 = 'lumiverse_aero_note_2';
-const KILL_HOST_ID = 'spindle-aero-kill-host';
+const DOCK_HOST_ID = 'spindle-aero-dock-host';
 const DESKTOP_ID = 'spindle-aero-desktop';
-const AEROLOG_BAR_ID = 'spindle-aerolog-topbar';
 const WIDGET_DRAWER_ID = 'spindle-aerolog-widgets';
 
-// Optional: Paste your own direct Filegarden/image URL for the Desktop wallpaper.
-// Leave empty ("") to use the built-in CSS Frutiger Aero sky + grass + globe scene.
+// Optional: Paste a direct image URL for the Desktop wallpaper.
+// Leave empty ("") for the built-in CSS Frutiger Aero sky + grass scene.
 const CUSTOM_DESKTOP_BG = '';
 
 const AEROLOG_CSS = `
   /* =========================================================
-     AEROLOG CHAT VIEW (FRUTIGER AERO PORTAL OVERHAUL)
+     AEROLOG CHAT VIEW — HIGH-CONTRAST MOBILE-SAFE OVERHAUL
      ========================================================= */
   :root {
     --lumiverse-primary: #1ea7fd;
     --lumiverse-primary-hover: #0086e0;
     --lumiverse-bg: #e4f7ff;
-    --lumiverse-surface: rgba(255, 255, 255, 0.9);
+    --lumiverse-surface: #f4fbff;
     --lumiverse-border: #7ec4e8;
-    --lumiverse-text: #16324a;
-    --lumiverse-text-muted: #4b7496;
+    --lumiverse-text: #0f2942;
+    --lumiverse-text-muted: #3b6385;
 
     --aero-win-blue: linear-gradient(180deg, #9ce0ff 0%, #4cb8f4 49%, #2ba0e6 51%, #6bd0ff 100%);
     --aero-win-green: linear-gradient(180deg, #c6f786 0%, #83db35 49%, #67c41d 51%, #a4eb5c 100%);
@@ -29,24 +28,54 @@ const AEROLOG_CSS = `
   }
 
   /* Soft Icy Aerolog Background */
+  html,
   body,
   #root,
-  #app,
-  [class*="app-container"],
-  [class*="layout"] {
-    font-family: "Segoe UI", "Tahoma", "Verdana", system-ui, sans-serif !important;
-    color: var(--lumiverse-text) !important;
+  #app {
+    font-family: "Segoe UI", "Tahoma", system-ui, -apple-system, sans-serif !important;
+    color: #0f2942 !important;
     background:
       radial-gradient(circle at 12% 14%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 32%),
       radial-gradient(circle at 88% 18%, rgba(168, 255, 224, 0.55) 0%, rgba(168, 255, 224, 0) 38%),
-      radial-gradient(circle at 50% 95%, rgba(154, 232, 255, 0.5) 0%, rgba(255, 255, 255, 0) 50%),
       linear-gradient(180deg, #d6f2ff 0%, #eefaff 48%, #dcf9f0 100%) !important;
     background-attachment: fixed !important;
   }
 
-  /* Leave room for the top Aerolog Pill Nav Bar */
-  body.aero-active {
-    padding-top: 52px !important;
+  /* FIX INVISIBLE WHITE-ON-WHITE TEXT ACROSS LUMIVERSE */
+  #root,
+  #app,
+  #root h1, #root h2, #root h3, #root h4, #root h5, #root h6,
+  #root p, #root span, #root label, #root li, #root div,
+  #app h1, #app h2, #app h3, #app h4, #app h5, #app h6,
+  #app p, #app span, #app label, #app li, #app div {
+    color: #0f2942;
+  }
+
+  /* Force readable text inside light panels, lists, modals & messages */
+  [class*="modal"] *,
+  [class*="drawer"] *,
+  [class*="panel"] *,
+  [class*="sidebar"] *,
+  [class*="header"] *,
+  [class*="list"] *,
+  [class*="card"] *,
+  [class*="message"] *,
+  article * {
+    color: #0f2942 !important;
+  }
+
+  /* Keep links / dialogue quotes crisp deep blue */
+  a,
+  [class*="quote"],
+  em,
+  q {
+    color: #005fa3 !important;
+  }
+
+  /* Keep dark code blocks & dark counter badges readable */
+  pre, pre *, code, code * {
+    background: #0d2538 !important;
+    color: #e6f7ff !important;
   }
 
   /* Headers, Drawers, Sidebars & Modals -> Aerolog Window Chrome */
@@ -58,40 +87,28 @@ const AEROLOG_CSS = `
   [class*="drawer"],
   [class*="modal"],
   [class*="panel"] {
-    background: rgba(255, 255, 255, 0.88) !important;
-    backdrop-filter: blur(10px) saturate(140%) !important;
-    -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
-    border: 1px solid #6ebce6 !important;
-    border-radius: 10px !important;
-    box-shadow:
-      0 6px 18px rgba(32, 118, 178, 0.16),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
-    color: var(--lumiverse-text) !important;
+    background: rgba(246, 252, 255, 0.94) !important;
+    border-color: #76c0e6 !important;
+    box-shadow: 0 4px 14px rgba(32, 118, 178, 0.14) !important;
   }
 
-  /* Main Chat Area Framed Like Aerolog Center Column */
+  /* Chat Area (Full width, no squishing on mobile) */
   main,
   [class*="chat-container"],
   [class*="messages"] {
-    background: rgba(255, 255, 255, 0.72) !important;
-    border-left: 1px solid rgba(110, 188, 230, 0.55) !important;
-    border-right: 1px solid rgba(110, 188, 230, 0.55) !important;
-    box-shadow: 0 0 24px rgba(56, 152, 212, 0.12) !important;
+    background: transparent !important;
   }
 
-  /* Message Cards -> Clean Glossy Aerolog Post Boxes */
+  /* Message Cards -> Crisp Frosted Aerolog Post Boxes */
   [class*="message"],
   [class*="bubble"],
   [class*="chat-item"],
   article {
-    background: linear-gradient(180deg, #ffffff 0%, #f3fbff 100%) !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f1faff 100%) !important;
     border: 1px solid #8acae8 !important;
-    border-top: 4px solid #4cb8f4 !important;
+    border-top: 3px solid #3eb2f0 !important;
     border-radius: 10px !important;
-    box-shadow:
-      0 3px 10px rgba(24, 108, 168, 0.1),
-      inset 0 1px 0 #ffffff !important;
-    color: var(--lumiverse-text) !important;
+    box-shadow: 0 3px 10px rgba(24, 108, 168, 0.1) !important;
   }
 
   /* User Message -> Lime Green Aerolog Accent */
@@ -99,7 +116,7 @@ const AEROLOG_CSS = `
   [data-role="user"] {
     background: linear-gradient(180deg, #fbfff5 0%, #eefbe0 100%) !important;
     border-color: #93d654 !important;
-    border-top: 4px solid #79d42c !important;
+    border-top: 3px solid #79d42c !important;
   }
 
   /* Composer / Input Bar */
@@ -107,103 +124,52 @@ const AEROLOG_CSS = `
   [class*="composer"],
   [class*="input-bar"],
   [class*="prompt-area"] {
-    background: linear-gradient(180deg, rgba(240, 251, 255, 0.94) 0%, rgba(212, 240, 255, 0.94) 100%) !important;
+    background: linear-gradient(180deg, #edf9ff 0%, #d4efff 100%) !important;
     border-top: 1px solid #7ec4e8 !important;
-    box-shadow: 0 -4px 16px rgba(32, 118, 178, 0.12) !important;
   }
 
+  /* Inputs, Textareas & Placeholders */
   textarea,
   input[type="text"],
   input[type="search"],
+  input[type="number"],
   select {
     background: #ffffff !important;
-    color: #16324a !important;
+    color: #0f2942 !important;
+    -webkit-text-fill-color: #0f2942 !important;
     border: 1px solid #7ec4e8 !important;
     border-radius: 8px !important;
-    box-shadow: inset 0 2px 4px rgba(32, 118, 178, 0.1) !important;
+  }
+
+  textarea::placeholder,
+  input::placeholder {
+    color: #4f7b9e !important;
+    -webkit-text-fill-color: #4f7b9e !important;
+    opacity: 1 !important;
   }
 
   /* Glossy Pill Buttons */
   button:not([data-aero-ignore]) {
     background: var(--aero-pill) !important;
-    color: #124066 !important;
+    color: #0d3a5e !important;
     border: 1px solid #6cb7de !important;
     border-radius: 999px !important;
-    box-shadow:
-      0 2px 5px rgba(28, 112, 168, 0.14),
-      inset 0 1px 0 #ffffff !important;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 1px 4px rgba(28, 112, 168, 0.14), inset 0 1px 0 #ffffff !important;
   }
 
-  button:not([data-aero-ignore]):hover {
-    filter: brightness(1.04) !important;
-    box-shadow: 0 0 8px rgba(45, 174, 250, 0.5) !important;
+  button:not([data-aero-ignore]) svg {
+    color: #0d3a5e !important;
   }
 
   /* =========================================================
-     AEROLOG TOP PORTAL BAR & WIDGET DRAWER
+     AEROLOG FLOATING WIDGET DRAWER (CLOSED BY DEFAULT)
      ========================================================= */
-  #${AEROLOG_BAR_ID} {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 46px;
-    z-index: 99990;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 10px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(215,243,255,0.92) 100%);
-    border-bottom: 1px solid #76c0e6;
-    box-shadow: 0 3px 12px rgba(24, 112, 172, 0.15);
-    font-family: "Segoe UI", Tahoma, sans-serif;
-    box-sizing: border-box;
-  }
-
-  .aerolog-brand {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 800;
-    font-size: 15px;
-    color: #1b88c9;
-    letter-spacing: -0.3px;
-  }
-
-  .aerolog-orb {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #6ee7ff 35%, #1698e8 78%, #0a5fa3 100%);
-    box-shadow: 0 1px 4px rgba(10, 95, 163, 0.4);
-  }
-
-  .aerolog-pills {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
-
-  .aerolog-pill-btn {
-    padding: 4px 10px;
-    font-size: 11px;
-    font-weight: 700;
-    border-radius: 999px;
-    border: 1px solid #6ebce6;
-    background: linear-gradient(180deg, #ffffff 0%, #dff4ff 49%, #bce6ff 51%, #e8f8ff 100%);
-    color: #0e4a75;
-    cursor: pointer;
-    box-shadow: 0 1px 4px rgba(20, 100, 160, 0.16);
-  }
-
-  /* Aerolog Floating Widget Drawer */
   #${WIDGET_DRAWER_ID} {
     position: fixed;
-    top: 54px;
+    top: 58px;
     right: 10px;
-    width: 220px;
-    max-height: calc(100vh - 110px);
+    width: 215px;
+    max-height: calc(100vh - 140px);
     overflow-y: auto;
     z-index: 99991;
     display: none;
@@ -217,22 +183,22 @@ const AEROLOG_CSS = `
   }
 
   .aero-win {
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.96);
     border: 1px solid #5cb3e0;
     border-radius: 8px;
     overflow: hidden;
-    box-shadow: 0 6px 16px rgba(16, 92, 148, 0.22);
+    box-shadow: 0 8px 20px rgba(16, 92, 148, 0.25);
   }
 
   .aero-win-bar {
-    height: 22px;
+    height: 24px;
     padding: 0 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-size: 10px;
     font-weight: 700;
-    color: #ffffff;
+    color: #ffffff !important;
     text-shadow: 0 1px 2px rgba(0, 50, 90, 0.55);
     background: var(--aero-win-blue);
   }
@@ -241,21 +207,25 @@ const AEROLOG_CSS = `
     background: var(--aero-win-green);
   }
 
-  .aero-win-dots {
+  .aero-win-close {
+    background: rgba(255, 255, 255, 0.25) !important;
+    border: 1px solid rgba(255, 255, 255, 0.7) !important;
+    color: #ffffff !important;
+    border-radius: 4px !important;
     font-size: 10px;
-    letter-spacing: 2px;
-    opacity: 0.9;
+    line-height: 1;
+    padding: 2px 5px;
+    cursor: pointer;
   }
 
   .aero-win-body {
     padding: 8px;
     font-size: 11px;
-    color: #16324a;
+    color: #0f2942 !important;
   }
 
-  /* Mini Aquarium Widget */
   .aero-tank {
-    height: 92px;
+    height: 88px;
     border-radius: 6px;
     position: relative;
     overflow: hidden;
@@ -270,7 +240,7 @@ const AEROLOG_CSS = `
   }
 
   .aero-fish.f2 {
-    top: 46px;
+    top: 44px;
     font-size: 14px;
     animation-duration: 5.2s;
     animation-direction: alternate-reverse;
@@ -313,12 +283,13 @@ const AEROLOG_CSS = `
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: rgba(16, 62, 118, 0.45);
+    background: rgba(16, 62, 118, 0.5);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.35);
     font-size: 12px;
     font-weight: 600;
+    color: #ffffff !important;
     flex-shrink: 0;
   }
 
@@ -333,18 +304,19 @@ const AEROLOG_CSS = `
     overflow-y: auto;
     padding: 14px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
     gap: 12px;
     align-content: start;
   }
 
   .os-widget {
-    background: rgba(24, 98, 168, 0.48);
+    background: rgba(24, 98, 168, 0.5);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.45);
     border-radius: 16px;
     padding: 12px;
+    color: #ffffff !important;
     box-shadow: 0 8px 20px rgba(0, 42, 88, 0.28);
   }
 
@@ -355,19 +327,17 @@ const AEROLOG_CSS = `
   }
 
   .os-clock-big {
-    font-size: 32px;
+    font-size: 30px;
     font-weight: 800;
-    letter-spacing: 1px;
     text-align: center;
-    padding: 10px 0;
-    color: #d8fbff;
+    padding: 8px 0;
+    color: #d8fbff !important;
     text-shadow: 0 2px 10px rgba(0, 60, 120, 0.45);
   }
 
   .os-sticky {
-    border-radius: 4px;
+    border-radius: 6px;
     padding: 10px;
-    color: #243b55;
     box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
   }
 
@@ -384,22 +354,24 @@ const AEROLOG_CSS = `
     font-family: "Comic Sans MS", "Segoe UI", sans-serif;
     font-size: 11px;
     color: #1c3147 !important;
+    -webkit-text-fill-color: #1c3147 !important;
     outline: none;
   }
 
   .os-miniplay {
-    background: rgba(20, 42, 34, 0.72);
+    background: rgba(20, 42, 34, 0.74);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 16px;
     padding: 12px;
     text-align: center;
+    color: #ffffff !important;
   }
 
   .os-icons-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 8px;
     align-items: start;
   }
 
@@ -416,57 +388,44 @@ const AEROLOG_CSS = `
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85) !important;
     font-size: 11px;
     font-weight: 600;
-    padding: 6px;
+    padding: 4px;
     border-radius: 10px !important;
   }
 
-  .os-icon-btn:hover {
-    background: rgba(255, 255, 255, 0.22) !important;
-  }
-
   .os-icon-glyph {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(145,220,255,0.75) 100%);
+    font-size: 22px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(145,220,255,0.78) 100%);
     border: 1px solid rgba(255,255,255,0.9);
     box-shadow: 0 4px 10px rgba(0, 40, 80, 0.35);
   }
 `;
 
 export function setup(ctx) {
-  // 1. URL Escape Hatch (?noaero=1)
   if (window.location.search.includes('noaero=1')) {
     console.warn('[Frutiger Aero OS] Skipped via ?noaero=1');
     return () => {};
   }
 
   let removeStyle = null;
-  let killHost = null;
+  let dockHost = null;
   let desktopEl = null;
-  let topbarEl = null;
   let widgetDrawerEl = null;
   let clockTimer = null;
 
-  function formatTime() {
-    const now = new Date();
-    return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  }
-
-  function formatDate() {
-    const now = new Date();
-    return now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-  }
+  const formatTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const formatDate = () => new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
 
   function buildDesktopOverlay() {
     if (document.getElementById(DESKTOP_ID)) return;
 
-    const note1 = localStorage.getItem(STORAGE_KEY_NOTE_1) || 'To Do:\n- Open Lumiverse RP\n- Update Lorebook\n- Stay hydrated';
-    const note2 = localStorage.getItem(STORAGE_KEY_NOTE_2) || "DON'T FORGET:\n- Click 'Open Chat' icon to enter Aerolog mode!";
+    const note1 = localStorage.getItem(STORAGE_KEY_NOTE_1) || 'To Do:\n- Open Lumiverse RP\n- Update Lorebook';
+    const note2 = localStorage.getItem(STORAGE_KEY_NOTE_2) || "DON'T FORGET:\n- Tap 'Open Chat' to enter Aerolog!";
 
     desktopEl = document.createElement('div');
     desktopEl.id = DESKTOP_ID;
@@ -481,7 +440,6 @@ export function setup(ctx) {
       </div>
 
       <div class="os-workspace">
-        <!-- Desktop App Icons -->
         <div class="os-widget">
           <div class="os-icons-grid">
             <button type="button" class="os-icon-btn" data-aero-ignore id="aero-launch-chat">
@@ -490,7 +448,7 @@ export function setup(ctx) {
             </button>
             <button type="button" class="os-icon-btn" data-aero-ignore id="aero-launch-widgets">
               <div class="os-icon-glyph">🐠</div>
-              <span>Aerolog</span>
+              <span>Widgets</span>
             </button>
             <button type="button" class="os-icon-btn" data-aero-ignore id="aero-launch-music">
               <div class="os-icon-glyph">💿</div>
@@ -499,24 +457,20 @@ export function setup(ctx) {
           </div>
         </div>
 
-        <!-- Weather & Live Clock -->
         <div class="os-widget">
           <div style="font-size:11px;opacity:0.9;">Frutiger Sky ✈</div>
           <div class="os-weather-temp">22° <span style="font-size:12px;">Mostly Sunny</span></div>
           <div class="os-clock-big" id="aero-os-big-clock">${formatTime()}</div>
         </div>
 
-        <!-- Editable Yellow Sticky -->
         <div class="os-sticky yellow">
           <textarea id="aero-note-1" data-aero-ignore></textarea>
         </div>
 
-        <!-- Editable Pink Sticky -->
         <div class="os-sticky pink">
           <textarea id="aero-note-2" data-aero-ignore></textarea>
         </div>
 
-        <!-- Miniplay Widget -->
         <div class="os-miniplay">
           <div style="font-size:10px;letter-spacing:1px;opacity:0.8;margin-bottom:6px;">MINIPLAY</div>
           <div style="font-size:13px;font-weight:700;">Metamorphosis (Slowed)</div>
@@ -552,60 +506,40 @@ export function setup(ctx) {
     });
   }
 
-  function buildAerologChrome() {
-    if (!document.getElementById(AEROLOG_BAR_ID)) {
-      topbarEl = document.createElement('div');
-      topbarEl.id = AEROLOG_BAR_ID;
-      topbarEl.innerHTML = `
-        <div class="aerolog-brand">
-          <div class="aerolog-orb"></div>
-          <span>aerolog.</span>
+  function buildWidgetDrawer() {
+    if (document.getElementById(WIDGET_DRAWER_ID)) return;
+
+    widgetDrawerEl = document.createElement('div');
+    widgetDrawerEl.id = WIDGET_DRAWER_ID;
+    widgetDrawerEl.innerHTML = `
+      <div class="aero-win">
+        <div class="aero-win-bar">
+          <span>MY AQUARIUM</span>
+          <button type="button" class="aero-win-close" data-aero-ignore id="aero-close-widgets">×</button>
         </div>
-        <div class="aerolog-pills">
-          <button type="button" class="aerolog-pill-btn" data-aero-ignore id="aerolog-btn-desktop">🖥 Desktop</button>
-          <button type="button" class="aerolog-pill-btn" data-aero-ignore id="aerolog-btn-widgets">🐠 Widgets</button>
-        </div>
-      `;
-      document.body.appendChild(topbarEl);
-
-      topbarEl.querySelector('#aerolog-btn-desktop').addEventListener('click', () => {
-        if (desktopEl) desktopEl.classList.remove('hidden');
-      });
-
-      topbarEl.querySelector('#aerolog-btn-widgets').addEventListener('click', () => {
-        if (widgetDrawerEl) widgetDrawerEl.classList.toggle('open');
-      });
-    }
-
-    if (!document.getElementById(WIDGET_DRAWER_ID)) {
-      widgetDrawerEl = document.createElement('div');
-      widgetDrawerEl.id = WIDGET_DRAWER_ID;
-      widgetDrawerEl.innerHTML = `
-        <div class="aero-win">
-          <div class="aero-win-bar">
-            <span>MY AQUARIUM</span>
-            <span class="aero-win-dots">- □ ×</span>
-          </div>
-          <div class="aero-win-body">
-            <div class="aero-tank">
-              <div class="aero-fish" style="top:16px;">🐠</div>
-              <div class="aero-fish f2">🐡</div>
-            </div>
+        <div class="aero-win-body">
+          <div class="aero-tank">
+            <div class="aero-fish" style="top:14px;">🐠</div>
+            <div class="aero-fish f2">🐡</div>
           </div>
         </div>
+      </div>
 
-        <div class="aero-win">
-          <div class="aero-win-bar green">
-            <span>QUICK NOTE</span>
-            <span class="aero-win-dots">- □ ×</span>
-          </div>
-          <div class="aero-win-body" style="background:#f9ffe6;">
-            Welcome to Aerolog mode! Tap <b>Desktop</b> anytime to return to your OS landing screen.
-          </div>
+      <div class="aero-win">
+        <div class="aero-win-bar green">
+          <span>QUICK NOTE</span>
+          <span style="font-size:10px;opacity:0.9;">aerolog.</span>
         </div>
-      `;
-      document.body.appendChild(widgetDrawerEl);
-    }
+        <div class="aero-win-body" style="background:#f9ffe6;">
+          Tap <b>×</b> above or the <b>🐠</b> button on the floating pill to hide this drawer.
+        </div>
+      </div>
+    `;
+    document.body.appendChild(widgetDrawerEl);
+
+    widgetDrawerEl.querySelector('#aero-close-widgets').addEventListener('click', () => {
+      widgetDrawerEl.classList.remove('open');
+    });
   }
 
   function startClock() {
@@ -622,8 +556,7 @@ export function setup(ctx) {
     if (!removeStyle) {
       removeStyle = ctx.dom.addStyle(AEROLOG_CSS);
     }
-    document.body.classList.add('aero-active');
-    buildAerologChrome();
+    buildWidgetDrawer();
     buildDesktopOverlay();
     startClock();
   }
@@ -633,62 +566,93 @@ export function setup(ctx) {
       removeStyle();
       removeStyle = null;
     }
-    document.body.classList.remove('aero-active');
     if (clockTimer) {
       clearInterval(clockTimer);
       clockTimer = null;
     }
-    [DESKTOP_ID, AEROLOG_BAR_ID, WIDGET_DRAWER_ID].forEach((id) => {
+    [DESKTOP_ID, WIDGET_DRAWER_ID].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.remove();
     });
     desktopEl = null;
-    topbarEl = null;
     widgetDrawerEl = null;
   }
 
   function killAero(reason = 'Manual kill switch') {
     console.warn(`[Frutiger Aero OS] Killed: ${reason}`);
     stripAero();
-    try {
-      localStorage.setItem(STORAGE_KEY_KILLED, 'true');
-    } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY_KILLED, 'true'); } catch (_) {}
   }
 
-  // Isolated Shadow DOM Panic Kill Switch (Always clickable above everything)
-  function mountKillSwitch(isKilledInitially) {
-    const existing = document.getElementById(KILL_HOST_ID);
+  // Isolated Shadow DOM Floating Pill (Desktop + Widgets + Kill Switch)
+  // Positioned above the composer bar so it never blocks the Send button
+  function mountAeroDock(isKilledInitially) {
+    const existing = document.getElementById(DOCK_HOST_ID);
     if (existing) existing.remove();
 
-    killHost = document.createElement('div');
-    killHost.id = KILL_HOST_ID;
-    killHost.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:2147483647;pointer-events:auto;';
+    dockHost = document.createElement('div');
+    dockHost.id = DOCK_HOST_ID;
+    dockHost.style.cssText = 'position:fixed;bottom:92px;right:10px;z-index:2147483647;pointer-events:auto;';
 
-    const shadow = killHost.attachShadow({ mode: 'open' });
-    const btn = document.createElement('button');
-    btn.type = 'button';
+    const shadow = dockHost.attachShadow({ mode: 'open' });
+    const wrap = document.createElement('div');
+    wrap.style.cssText = [
+      'display:flex',
+      'align-items:center',
+      'gap:5px',
+      'padding:4px 6px',
+      'border-radius:999px',
+      'background:rgba(15, 41, 66, 0.85)',
+      'border:1px solid rgba(255,255,255,0.75)',
+      'box-shadow:0 4px 14px rgba(0,0,0,0.35)',
+      'font-family:system-ui,-apple-system,sans-serif'
+    ].join(';');
 
-    function renderBtn(killed) {
-      btn.textContent = killed ? 'Aero: OFF (Restore)' : 'Kill Aero';
-      btn.style.cssText = [
-        'all: initial',
-        'font-family: system-ui, -apple-system, sans-serif',
-        'font-size: 11px',
-        'font-weight: 700',
-        'padding: 7px 11px',
-        'border-radius: 999px',
-        'cursor: pointer',
-        'user-select: none',
-        'box-shadow: 0 4px 12px rgba(0,0,0,0.4)',
-        'border: 1px solid rgba(255,255,255,0.9)',
-        killed ? 'background:#1ea7fd;color:#ffffff;' : 'background:#d92626;color:#ffffff;'
-      ].join(';');
-    }
+    const btnBase = [
+      'all:initial',
+      'font-family:system-ui,-apple-system,sans-serif',
+      'font-size:11px',
+      'font-weight:700',
+      'padding:4px 8px',
+      'border-radius:999px',
+      'cursor:pointer',
+      'user-select:none',
+      'color:#ffffff'
+    ].join(';');
+
+    const deskBtn = document.createElement('button');
+    deskBtn.textContent = '🖥';
+    deskBtn.title = 'Toggle Desktop OS';
+    deskBtn.style.cssText = `${btnBase};background:#1ea7fd;`;
+
+    const widBtn = document.createElement('button');
+    widBtn.textContent = '🐠';
+    widBtn.title = 'Toggle Aerolog Widgets';
+    widBtn.style.cssText = `${btnBase};background:#27ae60;`;
+
+    const killBtn = document.createElement('button');
+    killBtn.style.cssText = btnBase;
 
     let killed = isKilledInitially;
-    renderBtn(killed);
 
-    btn.addEventListener('click', () => {
+    function syncUI() {
+      deskBtn.style.display = killed ? 'none' : 'inline-block';
+      widBtn.style.display = killed ? 'none' : 'inline-block';
+      killBtn.textContent = killed ? 'Aero: OFF' : 'Kill';
+      killBtn.style.background = killed ? '#1ea7fd' : '#d92626';
+    }
+
+    syncUI();
+
+    deskBtn.addEventListener('click', () => {
+      if (desktopEl) desktopEl.classList.toggle('hidden');
+    });
+
+    widBtn.addEventListener('click', () => {
+      if (widgetDrawerEl) widgetDrawerEl.classList.toggle('open');
+    });
+
+    killBtn.addEventListener('click', () => {
       killed = !killed;
       if (killed) {
         killAero('Manual panic button');
@@ -701,31 +665,30 @@ export function setup(ctx) {
           killAero(`Restore failed: ${err.message}`);
         }
       }
-      renderBtn(killed);
+      syncUI();
     });
 
-    shadow.appendChild(btn);
-    document.body.appendChild(killHost);
+    wrap.append(deskBtn, widBtn, killBtn);
+    shadow.appendChild(wrap);
+    document.body.appendChild(dockHost);
   }
 
-  // Safe Boot with Auto-Rollback
   try {
     const isKilled = localStorage.getItem(STORAGE_KEY_KILLED) === 'true';
-    mountKillSwitch(isKilled);
+    mountAeroDock(isKilled);
     if (!isKilled) {
       applyAero();
     }
   } catch (err) {
     killAero(`Boot error: ${err.message}`);
-    try { mountKillSwitch(true); } catch (_) {}
+    try { mountAeroDock(true); } catch (_) {}
   }
 
-  // Spindle Teardown Hook
   return () => {
     stripAero();
-    if (killHost) {
-      killHost.remove();
-      killHost = null;
+    if (dockHost) {
+      dockHost.remove();
+      dockHost = null;
     }
     if (ctx?.dom?.cleanup) {
       ctx.dom.cleanup();
