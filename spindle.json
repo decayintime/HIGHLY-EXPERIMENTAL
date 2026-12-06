@@ -1,9 +1,9 @@
 {
-  "version": "1.0.0",
-  "name": "Frutiger Aero UI Overhaul",
+  "version": "2.0.0",
+  "name": "Frutiger Aero OS & Aerolog",
   "identifier": "frutiger_aero_overhaul",
   "author": "le me",
-  "description": "Windows Vista/7 Frutiger Aero UI overhaul with a Shadow DOM panic kill switch.",
+  "description": "Full Frutiger Aero Desktop OS landing page + Aerolog windowed chat overhaul with Shadow DOM panic kill switch.",
   "permissions": [],
   "entry_frontend": "dist/frontend.js"
 }
